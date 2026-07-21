@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MST using Kruskal & Prim</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    background:#eef2f7;
+    margin:0;
+    padding:20px;
+}
+.container{
+    max-width:900px;
+    margin:auto;
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,.2);
+}
+h1{
+    text-align:center;
+    color:#0d6efd;
+}
+input,button{
+    padding:8px;
+    margin:5px;
+}
+button{
+    background:#0d6efd;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+button:hover{
+    background:#084298;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+th,td{
+    border:1px solid #ddd;
+    padding:8px;
+    text-align:center;
+}
+#output{
+    margin-top:20px;
+    background:#f8f9fa;
+    padding:15px;
+    border-radius:8px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>Minimum Spanning Tree</h1>
+<h3>Kruskal's and Prim's Algorithms</h3>
+
+<p>
+Enter the graph details below and click
+<b>Run Algorithms</b>.
+</p>
+
+<label>Vertices:</label>
+<input type="number" id="v" min="2">
+
+<label>Edges:</label>
+<input type="number" id="e" min="1">
+
+<button onclick="createInputs()">Create Inputs</button>
+
+<div id="edges"></div>
+
+<br>
+
+<button onclick="run()">Run Algorithms</button>
+
+<div id="output"></div>
+
+</div>
+
+<script>
+
+function createInputs(){
+
+let e=document.getElementById("e").value;
+
+let html="<table>";
+html+="<tr><th>Source</th><th>Destination</th><th>Weight</th></tr>";
+
+for(let i=0;i<e;i++){
+
+html+=`
+<tr>
+<td><input id="u${i}" type="number"></td>
+<td><input id="v${i}" type="number"></td>
+<td><input id="w${i}" type="number"></td>
+</tr>
+`;
+
+}
+
+html+="</table>";
+
+document.getElementById("edges").innerHTML=html;
+
+}
+
+function run(){
+
+let n=parseInt(document.getElementById("v").value);
+let e=parseInt(document.getElementById("e").value);
+
+let edges=[];
+
+for(let i=0;i<e;i++){
+
+edges.push([
+parseInt(document.getElementById("u"+i).value),
+parseInt(document.getElementById("v"+i).value),
+parseInt(document.getElementById("w"+i).value)
+]);
+
+}
+
+let k=kruskal(n,edges);
+let p=prim(n,edges);
+
+document.getElementById("output").innerHTML=
+
+"<h3>Kruskal's Algorithm</h3>"
++k.html+
+"<b>Total Weight = "+k.cost+"</b><hr>"
+
++"<h3>Prim's Algorithm</h3>"
++p.html+
+"<b>Total Weight = "+p.cost+"</b>";
+
+}
+
+function kruskal(n,edges){
+
+edges.sort((a,b)=>a[2]-b[2]);
+
+let parent=[];
+
+for(let i=0;i<n;i++)
+parent[i]=i;
+
+function find(x){
+
+while(parent[x]!=x)
+x=parent[x];
+
+return x;
+
+}
+
+function unite(a,b){
+
+parent[find(a)]=find(b);
+
+}
+
+let cost=0;
+
+let html="<ul>";
+
+for(let x of edges){
+
+let[u,v,w]=x;
+
+if(find(u)!=find(v)){
+
+unite(u,v);
+
+cost+=w;
+
+html+="<li>"+u+" → "+v+" (Weight "+w+")</li>";
+
+}
+
+}
+
+html+="</ul>";
+
+return{cost,html};
+
+}
+
+function prim(n,edges){
+
+let g=[];
+
+for(let i=0;i<n;i++)
+g[i]=[];
+
+for(let x of edges){
+
+let[u,v,w]=x;
+
+g[u].push([v,w]);
+g[v].push([u,w]);
+
+}
+
+let vis=Array(n).fill(false);
+
+vis[0]=true;
+
+let cost=0;
+
+let html="<ul>";
+
+for(let c=0;c<n-1;c++){
+
+let mn=1e9,a=-1,b=-1;
+
+for(let i=0;i<n;i++){
+
+if(vis[i]){
+
+for(let x of g[i]){
+
+if(!vis[x[0]] && x[1]<mn){
+
+mn=x[1];
+
+a=i;
+
+b=x[0];
+
+}
+
+}
+
+}
+
+}
+
+vis[b]=true;
+
+cost+=mn;
+
+html+="<li>"+a+" → "+b+" (Weight "+mn+")</li>";
+
+}
+
+html+="</ul>";
+
+return{cost,html};
+
+}
+
+</script>
+
+</body>
+</html>
